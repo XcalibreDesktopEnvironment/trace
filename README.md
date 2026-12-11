@@ -4,9 +4,20 @@ Super versatile debugging software for C and C++ if you're using gcc, g++, clang
 It shows you line by line from your own code what's being executed and from your own code you can easily create your own variable watching functions,
 you can switch between different user-defined functions at any point, it only debugs when and where you tell it to.
 
-::EXAMPLE::
+To use it you just place it in the back of your compilation commands like so:
 
-So let's take a basic C program:
+turn:
+```
+gcc main.c -o program
+```
+into:
+```
+trace gcc main.c -o program
+```
+...and then you just add a few lines to your code where you want to do your debugging.
+
+Let's take a basic C program:
+```c
 #include <stdio.h>
 
 void main(){
@@ -22,8 +33,10 @@ char hello[]="Hello world!";
 	}
 
 }
+```
 
 If you turn it into this:
+```c
 #include <stdio.h>
 
 void helloWatcher(char* hello, int i){
@@ -45,20 +58,25 @@ TRACE_DEBUGGER_BEGIN
 	}
 TRACE_DEBUGGER_END
 }
+```
+- (Note the colon after TRACE_DEBUGGER_SETFUNCTION, that's not a typo, I know these look like they're supposed to be macros but they are Trace directives, no need to add semicolons at the end)
 
-	-then you'll see a series of frames as it walks through your code after you compile and execute the program:
-  
+Then once you compile and execute the program, if it makes it to the point you're focussing the debugging on it will step through each frame like an animation every time you press Enter:
+
+```
 >12:
 
 POSITION: H
 12:
 >13:    for(int i=0; i<12; i++){
-
+```
+```
 POSITION: H
 12:
 13:     for(int i=0; i<12; i++){
 >14:
-
+```
+```
 POSITION: H
 12:
 13:     for(int i=0; i<12; i++){
@@ -66,13 +84,13 @@ POSITION: H
 15:             if(hello[i]=='w'){
 16:             hello[i]='W';
 >17:            }
-
-	-Take note how it skips the if statement because its value was 0.
-	-When i==6 then hello[i] will be 'w' and it will walk through the if statement
-	-When it seems to be skipping lines or jumping, this is why that's happening.
-	-Important thing to note is that the output displayed is AFTER the line of code is executed
-	-It is done this way so that you know that what you're seeing is what you got.
-	
+```
+Take note how it skips the if statement because its value was 0.
+When i==6 then hello[i] will be 'w' and it will walk through the if statement
+When it seems to be skipping lines or jumping, this is why that's happening.
+Important thing to note is that the output displayed is AFTER the line of code is executed
+It is done this way so that you know that what you're seeing is what you got.
+```	
 POSITION: H
 12:
 13:     for(int i=0; i<12; i++){
@@ -81,7 +99,8 @@ POSITION: H
 16:             hello[i]='W';
 17:             }
 >18:
-
+```
+```
 POSITION: H
 12:
 13:     for(int i=0; i<12; i++){
@@ -91,13 +110,14 @@ POSITION: H
 17:             }
 18:
 >19:    printf("%c", hello[i]);
-
+```
+```
 POSITION: e
 12:
 >13:    for(int i=0; i<12; i++){
-
-	-all the way to...
-
+```
+all the way to...
+```
 POSITION: !
 12:
 13:     for(int i=0; i<12; i++){
@@ -107,4 +127,12 @@ POSITION: !
 17:             }
 18:
 >19:    printf("%c", hello[i]);
+```
+
+Trace takes scoping into account so after every block it either falls back to a previously assigned function or no function at all.
+TRACE_DEBUGGER_SETFUNCTION can be used anywhere and as many times as you want between TRACE_DEBUGGER_BEGIN and TRACE_DEBUGGER_END.
+This allows you to watch variables that are only in scope at certain points in your code.
+
+Just a heads up though, whether or not you end up loving it, your linter's definitely going to hate it, ignore the error flags that will show up with linters, it will compile because
+Trace embeds itself into your code and compiles it using the given compiler, so it will replace those lines with valid C code which executes during runtime.
 
