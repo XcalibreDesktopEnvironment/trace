@@ -1,4 +1,4 @@
-# trace
+# Trace
 Super versatile debugging software for C and C++ if you're using gcc, g++, clang, or TinyC.
 
 It shows you line by line from your own code what's being executed and from your own code you can easily create your own variable watching functions,
