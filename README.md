@@ -3,6 +3,9 @@ Super versatile debugging software for C and C++ if you're using gcc, g++, clang
 
 It shows you line by line from your own code what's being executed and from your own code you can easily create your own variable watching functions,
 you can switch between different user-defined functions at any point, it only debugs when and where you tell it to.
+It does not need debugging symbols, you can compile a completely stripped down binary and this will work the same way.
+It's super light weight and easy to use, doesn't require any external dependencies or anything, if you can compile your project it'll work.
+
 
 To use it you just place it in the back of your compilation commands like so:
 
