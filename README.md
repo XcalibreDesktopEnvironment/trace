@@ -136,3 +136,8 @@ This allows you to watch variables that are only in scope at certain points in y
 Just a heads up though, whether or not you end up loving it, your linter's definitely going to hate it, ignore the error flags that will show up with linters, it will compile because
 Trace embeds itself into your code and compiles it using the given compiler, so it will replace those lines with valid C code which executes during runtime.
 
+## INSTALLATION:
+```
+sudo make install
+```
+
