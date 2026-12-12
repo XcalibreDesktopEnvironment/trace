@@ -6,6 +6,9 @@ you can switch between different user-defined functions at any point, it only de
 It does not need debugging symbols, you can compile a completely stripped down binary and this will work the same way.
 It's super light weight and easy to use, doesn't require any external dependencies or anything, if you can compile your project it'll work.
 
+----------------------------------------------
+-See the bug report at the end of this README.
+----------------------------------------------
 
 To use it you just place it in the back of your compilation commands like so:
 
@@ -136,7 +139,7 @@ POSITION: !
 I tested it with the Xcalibre desktop project and it did not work out at all, probably just not good for GUI projects.
 It froze my screen and I had to hop onto another TTY and use htop to kill Xcalibre to gain back input control over my system.
 It's probably best to use on CLI projects only for now.
-
+I'll end up fixing this sooner or later, I think I just have to modify the way it pauses the terminal in a GUI app.
 
 Trace takes scoping into account so after every block it either falls back to a previously assigned function or no function at all.
 TRACE_DEBUGGER_SETFUNCTION can be used anywhere and as many times as you want between TRACE_DEBUGGER_BEGIN and TRACE_DEBUGGER_END.
