@@ -5,11 +5,10 @@ OBJECTS := $(SOURCES:main.cpp=main.o)
 LIBS := 
 PREFIX ?= /usr/local
 	
-clean:
-	@rm -f trace main.o a.out
-
 rebuild: clean trace
 
+clean:
+	@rm -f trace main.o a.out
 
 install: trace
 	install -Dm755 trace $(DESTDIR)$(PREFIX)/bin/trace
