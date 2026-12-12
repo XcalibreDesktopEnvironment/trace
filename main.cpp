@@ -685,7 +685,7 @@ functions.push_back(" ");
 tokens[pos].type=TOKEN_DELETED;
 tokens[beginPos].type=TOKEN_INSERTED;
 tokens[beginPos].value="const char** TRACE_DEBUG_LINE_STRING_LIST;\n";
-tokens[beginPos].value+="TRACE_DEBUG_LINE_STRING_LIST=(const char**)malloc(sizeof(char*)*"+std::to_string(lines.size())+");\n";
+tokens[beginPos].value+="TRACE_DEBUG_LINE_STRING_LIST=(const char**)malloc(sizeof(char*)*"+std::to_string(lines.size())+");\nfree(TRACE_DEBUG_LINE_STRING_LIST);\n";
 
 	for(u32 i=0; i<lines.size(); i++)
 	tokens[beginPos].value+="TRACE_DEBUG_LINE_STRING_LIST["+std::to_string(i)+"]=\""+escapeString(lines[i])+"\";\n";
