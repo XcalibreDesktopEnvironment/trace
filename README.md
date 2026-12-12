@@ -132,6 +132,12 @@ POSITION: !
 >19:    printf("%c", hello[i]);
 ```
 
+**BUG FOUND ON Sat Dec:12 3.34PM
+I tested it with the Xcalibre desktop project and it did not work out at all, probably just not good for GUI projects.
+It froze my screen and I had to hop onto another TTY and use htop to kill Xcalibre to gain back input control over my system.
+It's probably best to use on CLI projects only for now.
+
+
 Trace takes scoping into account so after every block it either falls back to a previously assigned function or no function at all.
 TRACE_DEBUGGER_SETFUNCTION can be used anywhere and as many times as you want between TRACE_DEBUGGER_BEGIN and TRACE_DEBUGGER_END.
 This allows you to watch variables that are only in scope at certain points in your code.
