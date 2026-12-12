@@ -22,6 +22,10 @@ float version=0.1;
 
 unsigned int outputLineLimit=10;
 
+bool c_or_cpp=0;
+
+bool traceDirectiveFound=0;
+
 const std::string manual=R"TRACE_MANUAL(
 Trace (Created by Xcalibre)
 
@@ -181,7 +185,6 @@ POSITION: !
 
 
 
-
 :::::: Bugs ::::::
 Please report bugs at my github (I think you can do that, not sure) 
 or contact me personally on Telegram @xcalibre_3.
@@ -190,6 +193,9 @@ I thought there would be a bug with switch/case statements but upon testing it s
 functioned normally, I do not understand why just yet, maybe errors don't occur there like
 I thought they would, if you have any trouble with those particular statements you know 
 where to find me.
+
+*One known bug: Apparently trace and makefiles do not like each other.
+Or maybe it's multifile projects, I'm still testing to figure out it.
 
 -If you're reading this line right now, you're using the very first release of Trace.
 -Trace has a bit to evolve before it is a mature software.
@@ -222,17 +228,17 @@ const std::string TRACE_PART1=R"TRACE(
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-function"
 #endif
+)TRACE";
 
-#ifndef NULL
-#define NULL (void*)0
-#endif
-
+const std::string TRACE_PART2=R"TRACE(
 #include <stdio.h>
 #include <stdlib.h>
 
 #define TRACE_DEBUGGER_OUTPUT_LINE_LIMIT )TRACE";
 
-const std::string TRACE_PART2=R"TRACE(
+const std::string TRACE_PART3=R"TRACE(
+
+
 #define TRACE_DEBUGGER_OUTPUT(ln, iter, fn) do{printf("\033[2J\033[H"); fn; TRACE_DEBUGGER_LINE_OUTPUT(ln, iter); TRACE_DEBUGGER_PAUSE_TERMINAL(); }while(0)
 
 
@@ -302,7 +308,7 @@ FILE* file=fopen(fname, "rb");
 	struct stat st;
 	
 	    if(stat(fname, &st)==0){
-		char buffer[st.st_size];
+		char buffer[st.st_size+1];
 		buffer[fread(buffer, 1, st.st_size, file)]='\0';
 		data=buffer;
 		fclose(file);
@@ -682,10 +688,11 @@ functions.push_back(" ");
 	pos+=2;
 	}
 
-tokens[pos].type=TOKEN_DELETED;
+tokens[pos].type=TOKEN_INSERTED;
+tokens[pos].value="free(TRACE_DEBUG_LINE_STRING_LIST);\n";
 tokens[beginPos].type=TOKEN_INSERTED;
 tokens[beginPos].value="const char** TRACE_DEBUG_LINE_STRING_LIST;\n";
-tokens[beginPos].value+="TRACE_DEBUG_LINE_STRING_LIST=(const char**)malloc(sizeof(char*)*"+std::to_string(lines.size())+");\nfree(TRACE_DEBUG_LINE_STRING_LIST);\n";
+tokens[beginPos].value+="TRACE_DEBUG_LINE_STRING_LIST=(const char**)malloc(sizeof(char*)*"+std::to_string(lines.size())+");\n";
 
 	for(u32 i=0; i<lines.size(); i++)
 	tokens[beginPos].value+="TRACE_DEBUG_LINE_STRING_LIST["+std::to_string(i)+"]=\""+escapeString(lines[i])+"\";\n";
@@ -706,6 +713,7 @@ bool modifySourceCode(std::vector<SOURCEFILE>& files){
 			continue;
 
 			if(compareToken(file.tokens[j], TOKEN_NAME, "TRACE_DEBUGGER_BEGIN")){
+			traceDirectiveFound=1;
 			traceDebuggerBegin(file, j);
 			}
 
@@ -720,9 +728,20 @@ return 0;
 
 
 void arrangeSourceCode(std::vector<SOURCEFILE>& files, std::string& code){
-code+=TRACE_PART1;
-code+=std::to_string(outputLineLimit);
-code+=TRACE_PART2;
+
+	if(traceDirectiveFound){
+	code+=TRACE_PART1;
+
+		if(!c_or_cpp)
+		code+="#ifndef NULL\n#define NULL (void*)0\n#endif\n";
+
+		else
+		code+="#ifndef NULL\n#define NULL nullptr\n#endif\n";
+	
+	code+=TRACE_PART2;
+	code+=std::to_string(outputLineLimit);
+	code+=TRACE_PART3;
+	}
 
 	for(u32 i=0; i<files.size(); i++){
 	code+="\n#line 1 \""+files[i].filename+"\"\n";
@@ -756,12 +775,21 @@ bool compilerFound=0;
 			//Process TRACE args 
 			if(!compilerFound){
 
-				if(arg=="g++")
+				if(arg=="g++"){
+				c_or_cpp=1;
 				cmd+=arg+" -x c++ - ";
-
-				else
-				cmd+=arg+" -x c - ";
+				}
 				
+				else if(arg=="clang++"){
+				c_or_cpp=1;
+				cmd+=arg+" -x c++ - ";
+				}
+
+				else{
+				c_or_cpp=0;
+				cmd+=arg+" -x c - ";
+				}
+	
 			compilerFound=1;
 			continue;
 			}
