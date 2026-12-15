@@ -136,10 +136,10 @@ POSITION: !
 ```
 
 ## BUG FOUND ON Sat Dec:12 3.34PM
-I tested it with the Xcalibre desktop project and it did not work out at all, probably just not good for GUI projects.
-It froze my screen and I had to hop onto another TTY and use htop to kill Xcalibre to gain back input control over my system.
-It's probably best to use on CLI projects only for now.
-I'll end up fixing this sooner or later, I think I just have to modify the way it pauses the terminal in a GUI app.
+For now it does not work with GUI apps, and it does not work with multiple source files in a project, I'll have to fix this at some point.
+It's not actually fit to be used in a serious way currently.
+I should have tested this more before uploading, this marks a failure on my part because I wanted it to be a one-day project, which it was.
+I spent exactly one day on this, I'll get to fixing it some day but for now I'm working on too many other things atm.
 
 Trace takes scoping into account so after every block it either falls back to a previously assigned function or no function at all.
 TRACE_DEBUGGER_SETFUNCTION can be used anywhere and as many times as you want between TRACE_DEBUGGER_BEGIN and TRACE_DEBUGGER_END.
