@@ -141,6 +141,8 @@ It's not actually fit to be used in a serious way currently.
 I should have tested this more before uploading, this marks a failure on my part because I wanted it to be a one-day project, which it was.
 I spent exactly one day on this, I'll get to fixing it some day but for now I'm working on too many other things atm.
 
+--------------------------------------------------------------------------------------------------------------------------------------------
+
 Trace takes scoping into account so after every block it either falls back to a previously assigned function or no function at all.
 TRACE_DEBUGGER_SETFUNCTION can be used anywhere and as many times as you want between TRACE_DEBUGGER_BEGIN and TRACE_DEBUGGER_END.
 This allows you to watch variables that are only in scope at certain points in your code.
